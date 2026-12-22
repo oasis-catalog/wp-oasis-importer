@@ -60,7 +60,6 @@ class Main
 
 	/**
 	 * Load and prepare brands
-	 *
 	 * @return void
 	 */
 	public static function prepareBrands(): void
@@ -200,7 +199,6 @@ class Main
 
 	/**
 	 * Up product
-	 *
 	 * @param $wcProductId
 	 * @param $product
 	 * @param $products
@@ -279,7 +277,6 @@ class Main
 
 	/**
 	 * Add product image
-	 *
 	 * @param $post_id
 	 * @param $oasisProduct
 	 * @param $is_up
@@ -364,7 +361,6 @@ class Main
 
 	/**
 	 * Up variation
-	 *
 	 * @param $dbVariation
 	 * @param $variation
 	 */
@@ -426,7 +422,6 @@ class Main
 
 	/**
 	 * Add variation image
-	 *
 	 * @param $post_id
 	 * @param $oasisProduct
 	 * @param $is_up
@@ -451,7 +446,6 @@ class Main
 
 	/**
 	 * Add Brand in WooCommerce product
-	 *
 	 * @param $wcProductId
 	 * @param $product
 	 */
@@ -509,7 +503,6 @@ class Main
 
 	/**
 	 * Delete product for posts_id
-	 *
 	 * @param $posts_id
 	 */
 	public static function deleteProductForPostId($posts_id)
@@ -527,7 +520,6 @@ class Main
 
 	/**
 	 * Check and delete product by Oasis product id
-	 *
 	 * @param $productId
 	 */
 	public static function checkDeleteProduct($productId)
@@ -542,7 +534,6 @@ class Main
 
 	/**
 	 * Check and delete product by Oasis group id
-	 *
 	 * @param $group_id
 	 */
 	public static function checkDeleteGroup($group_id)
@@ -557,7 +548,6 @@ class Main
 
 	/**
 	 * Compare arrays
-	 *
 	 * @param $arr1
 	 * @param $arr2
 	 * @return bool
@@ -577,7 +567,6 @@ class Main
 
 	/**
 	 * Delete woocommerce product by sky
-	 *
 	 * @param $product
 	 */
 	private static function deleteWcProductBySky($product)
@@ -673,7 +662,6 @@ class Main
 
 	/**
 	 * Calculation price
-	 *
 	 * @param $product
 	 * @return array
 	 */
@@ -715,7 +703,6 @@ class Main
 
 	/**
 	 * Get array IDs WooCommerce categories
-	 *
 	 * @param $product
 	 * @return array
 	 */
@@ -724,11 +711,13 @@ class Main
 		$result = [];
 		
 		foreach ($product->categories as $oasis_cat_id) {
-			$rel_id = self::$cf->getRelCategoryId($oasis_cat_id);
+			$rel_ids = self::$cf->getRelCategoryIds($oasis_cat_id);
 
-			if(isset($rel_id)){
-				$parents = self::getTermParents($rel_id);
-				$result = array_merge($result, array_map(fn($x) => $x->term_id, $parents));
+			if (!empty($rel_ids)) {
+				foreach ($rel_ids as $rel_id) {
+					$parents = self::getTermParents($rel_id);
+					$result = array_merge($result, array_map(fn($x) => $x->term_id, $parents));
+				}
 			}
 			else {
 				$full_categories = self::getOasisParentsCategoriesId($oasis_cat_id);
@@ -743,7 +732,6 @@ class Main
 
 	/**
 	 * Get stock product
-	 *
 	 * @param $product
 	 * @return int
 	 */
@@ -998,18 +986,16 @@ class Main
 
 	/**
 	 * Get product id oasis by order item
-	 *
 	 * @param $item
 	 * @return string|null
 	 */
-	public static function getOasisProductIdByOrderItem( $item ): ?string
+	public static function getOasisProductIdByOrderItem($item): ?string
 	{
 		return Main::getOasisProductIdByPostId($item->get_variation_id() ? $item->get_variation_id() : $item->get_product_id());
 	}
 
 	/**
 	 * Get oasis product id by post_id
-	 * 
 	 * @param int $post_id
 	 * @return string|null
 	 */
@@ -1027,7 +1013,6 @@ class Main
 
 	/**
 	 * Get products
-	 *
 	 * @return array
 	 */
 	public static function getOasisDbRows(): array
@@ -1044,7 +1029,6 @@ class Main
 
 	/**
 	 * Get image attachment_id for post_id
-	 *
 	 * @param array $post_ids
 	 * @return array
 	 */
@@ -1086,7 +1070,6 @@ class Main
 
 	/**
 	 * Get object wc product attribute
-	 *
 	 * @param $attr
 	 * @param $values
 	 * @param bool $visible
@@ -1118,7 +1101,6 @@ class Main
 
 	/**
 	 * Get variation attributes
-	 *
 	 * @param $variation
 	 * @return array
 	 */
@@ -1145,7 +1127,6 @@ class Main
 
 	/**
 	 * Get variation metadata
-	 *
 	 * @param $variation
 	 * @return array
 	 */
@@ -1184,7 +1165,6 @@ class Main
 
 	/**
 	 * Create attribute
-	 *
 	 * @param string $raw_name Name of attribute to create.
 	 * @param array $terms Terms to create for the attribute.
 	 * @param string $slug
@@ -1303,7 +1283,6 @@ class Main
 
 	/**
 	 * Remove quotes
-	 *
 	 * @param $text
 	 * @return string
 	 */
@@ -1325,7 +1304,6 @@ class Main
 
 	/**
 	 * Get unique post_name by post_title
-	 *
 	 * @param $name
 	 * @param $post_type
 	 * @param null $productId
@@ -1355,7 +1333,6 @@ class Main
 
 	/**
 	 * Prepare post content
-	 *
 	 * @param $product
 	 * @return string
 	 */
@@ -1370,7 +1347,6 @@ class Main
 
 	/**
 	 * Get id category woocommerce
-	 *
 	 * @param $categoryId
 	 * @return int
 	 */
@@ -1402,7 +1378,6 @@ class Main
 
 	/**
 	 * Add category
-	 *
 	 * @param $category
 	 * @param $parentTermsId
 	 * @return int
@@ -1427,7 +1402,6 @@ class Main
 
 	/**
 	 * Get terms by oasis id category
-	 *
 	 * @param $categoryId
 	 * @return object|array
 	 */
@@ -1450,7 +1424,6 @@ class Main
 
 	/**
 	 * Get terms by oasis id category
-	 *
 	 * @param $brand
 	 * @return int|false
 	 */
@@ -1524,7 +1497,6 @@ class Main
 
 	/**
 	 * Get array parents for term_id
-	 *
 	 * @param $term_id
 	 * @return array
 	 */
@@ -1549,7 +1521,6 @@ class Main
 
 	/**
 	 * Search object by id
-	 *
 	 * @param $data
 	 * @param $id
 	 * @return false|mixed|null
@@ -1602,7 +1573,6 @@ class Main
 
 	/**
 	 * Get oasis parents id categories
-	 *
 	 * @param null $cat_id
 	 * @return array
 	 */
@@ -1640,33 +1610,42 @@ class Main
 			foreach ($data[$parent_id] as $item) {
 				$checked = $parent_checked || in_array($item['id'], $checkedArr);
 
-				$rel_cat = $relCategories[$item['id']] ?? null;
-				$rel_label = '';
-				$rel_value = '';
-				if($rel_cat){
-					$rel_value = $item['id'].'_'.$rel_cat['id'];
-					$rel_label = $rel_cat['rel_label'];
+				$rels       = $relCategories[$item['id']] ?? [];
+				$rel_inputs = '';
+				$rel_tags   = '';
+				$has_rels   = !empty($rels);
+
+				if ($has_rels) {
+					foreach ($rels as $rel_cat) {
+						$rel_val    = $item['id'] . '_' . $rel_cat['id'];
+						$rel_label  = (string) ($rel_cat['rel_label'] ?? '');
+						$parts      = explode(' / ', $rel_label);
+						$short_name = end($parts) ?: (string) $rel_cat['id'];
+
+						$rel_inputs .= '<input type="hidden" class="oa-tree-inp-rel" name="oasis_import_options[cat_relation][]" value="' . esc_attr($rel_val) . '" />';
+						$rel_tags   .= '<span class="oa-tag" data-id="' . esc_attr($rel_cat['id']) . '" title="' . esc_attr($rel_label) . '"><span class="oa-tag-name">' . esc_html($short_name) . '</span></span>';
+					}
 				}
 
 				$treeItemChilds = self::buildTreeCats($data, $checkedArr, $relCategories, $item['id'], $checked);
 
 				if (empty($treeItemChilds)) {
 					$treeItem .= '<div class="oa-tree-leaf">
-						<div class="oa-tree-label ' . ($rel_value ? 'relation-active' : '') . '">
-							<input type="hidden" class="oa-tree-inp-rel" name="oasis_import_options[cat_relation][]" value="' . esc_attr($rel_value) . '" />
+						<div class="oa-tree-label ' . ($has_rels ? 'relation-active' : '') . '">
+							' . $rel_inputs . '
 							<label>
 								<input type="checkbox" class="oa-tree-cb-cat" name="oasis_import_options[categories][]" value="' . esc_attr($item['id']) . '"' . ($checked ? ' checked="checked"' : '' ) . '/>
 								<div class="oa-tree-btn-relation"></div>' . esc_html($item['name']) . '
 							</label>
 							<div class="oa-tree-dashed"></div>
-							<div class="oa-tree-relation">' . esc_html($rel_label) . '</div>
+							<div class="oa-tree-relation">' . $rel_tags . '</div>
 						</div>
 					</div>';
 				}
 				else {
 					$treeItem .= '<div class="oa-tree-node oa-tree-collapsed">
-						<div class="oa-tree-label ' . ($rel_value ? 'relation-active' : '') . '">
-							<input type="hidden" class="oa-tree-inp-rel"  name="oasis_import_options[cat_relation][]" value="' . esc_attr($rel_value) . '" />
+						<div class="oa-tree-label ' . ($has_rels ? 'relation-active' : '') . '">
+							' . $rel_inputs . '
 							<span class="oa-tree-handle-p">+</span>
 							<span class="oa-tree-handle-m">-</span>
 							<label>
@@ -1674,7 +1653,7 @@ class Main
 								<div class="oa-tree-btn-relation"></div>' . esc_html($item['name']) . '
 							</label>
 							<div class="oa-tree-dashed"></div>
-							<div class="oa-tree-relation">' . esc_html($rel_label) . '</div>
+							<div class="oa-tree-relation">' . $rel_tags . '</div>
 						</div>
 						<div class="oa-tree-childs">' . $treeItemChilds . '</div>
 					</div>';
@@ -1685,51 +1664,74 @@ class Main
 	}
 
 	/**
-	 * Build tree categories
-	 *
 	 * @param $data
-	 * @param int $checked_id
+	 * @param array $checked_ids
 	 * @param int $parent_id
 	 * @return string
 	 */
-	public static function buildTreeRadioCats($data, ?array $checked_id = null, int $parent_id = 0): string
+	public static function buildTreeCheckCats($data, array $checked_ids = [], int $parent_id = 0): string
 	{
-		$treeItem = '';
-		if (!empty($data[$parent_id])) {
-			foreach ($data[$parent_id] as $item) {
-				$checked = $checked_id === $item['id'] ? ' checked="checked"' : '';
+		return self::buildCategoryPicker($data, $checked_ids, $parent_id, true);
+	}
 
-				$treeItemChilds = self::buildTreeRadioCats($data, $checked_id, $item['id']);
+	/**
+	 * @param $data
+	 * @param $checked_id
+	 * @param int $parent_id
+	 * @return string
+	 */
+	public static function buildTreeRadioCats($data, $checked_id = null, int $parent_id = 0): string
+	{
+		$selected = is_numeric($checked_id) ? [(int) $checked_id] : [];
+		return self::buildCategoryPicker($data, $selected, $parent_id, false);
+	}
 
-				if (empty($treeItemChilds)) {
-					$treeItem .= '<div class="oa-tree-leaf">
-						<div class="oa-tree-label">
-							<label><input type="radio" name="oasis_import_radio_tree" value="' . esc_attr($item['id']) . '"' . $checked . '/>' . esc_attr($item['name']) . '</label>
-						</div>
-					</div>';
-				}
-				else {
-					$treeItem .= '<div class="oa-tree-node oa-tree-collapsed">
-						<div class="oa-tree-label">
-							<span class="oa-tree-handle-p">+</span>
-							<span class="oa-tree-handle-m">-</span>
-							<label><input type="radio" name="oasis_import_radio_tree" value="' . esc_attr($item['id']) . '"' . $checked . '/>' . esc_attr($item['name']) . '</label>
-						</div>
-						<div class="oa-tree-childs">' . $treeItemChilds . '</div>
-					</div>';
-				}
+	/**
+	 * @param $data
+	 * @param array $selected
+	 * @param int $parentId
+	 * @param bool $multiple
+	 * @return string
+	 */
+	private static function buildCategoryPicker($data, array $selected, int $parentId, bool $multiple): string
+	{
+		$attributes = $multiple
+			? 'type="checkbox" class="oa-tree-checkbox"'
+			: 'type="radio" name="oasis_import_radio_tree"';
+
+		$html = '';
+		foreach ($data[$parentId] ?? [] as $item) {
+			$id = (int) $item['id'];
+			$children = self::buildCategoryPicker($data, $selected, $id, $multiple);
+			$checked = in_array($id, $selected, true) ? ' checked="checked"' : '';
+			$label = '<label><input ' . $attributes . ' value="' . esc_attr($item['id']) . '"' . $checked . '/>' . esc_html($item['name']) . '</label>';
+
+			if ($children === '') {
+				$html .= '<div class="oa-tree-leaf">
+					<div class="oa-tree-label">
+						' . $label . '
+					</div>
+				</div>';
+			} else {
+				$html .= '<div class="oa-tree-node oa-tree-collapsed">
+					<div class="oa-tree-label">
+						<span class="oa-tree-handle-p">+</span>
+						<span class="oa-tree-handle-m">-</span>
+						' . $label . '
+					</div>
+					<div class="oa-tree-childs">' . $children . '</div>
+				</div>';
 			}
 		}
-		return $treeItem;
+		return $html;
 	}
 
 	/**
 	 * String transliteration for url
-	 *
 	 * @param $string
 	 * @return string
 	 */
-	public static function transliteration( $string ): string
+	public static function transliteration($string): string
 	{
 		$arr_trans = [
 			'А'  => 'A',
@@ -1928,7 +1930,6 @@ class Main
 
 	/**
 	 * Add/update product photos
-	 *
 	 * @param $images
 	 * @param $wcProductId
 	 * @return array
@@ -2053,7 +2054,6 @@ class Main
 
 	/**
 	 * Get page by title
-	 *
 	 * @param $title
 	 * @return int|null
 	 */

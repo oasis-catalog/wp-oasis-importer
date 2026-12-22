@@ -7,7 +7,7 @@ use OasiscatalogImporter\Cli;
 use OasiscatalogImporter\Api;
 
 class Config {
-	public const VERSION = '3.0.4';
+	public const VERSION = '3.0.5';
 
 	public const IMG_SIZE_THUMBNAIL = [80, 60];
 	public const IMG_SIZE_SMALL     = [220, 165];
@@ -77,6 +77,10 @@ class Config {
 
 	private static $instance;
 
+	/**
+	 * @param $opt
+	 * @return mixed
+	 */
 	public static function instance($opt = []) {
 		if (!isset(self::$instance)) {
 			self::$instance = new self($opt);
@@ -95,6 +99,9 @@ class Config {
 		return self::$instance;
 	}
 
+	/**
+	 * @param $opt
+	 */
 	public function __construct($opt = []) {
 		$upload_dir = wp_upload_dir();
 		$this->upload_path = $upload_dir['basedir'] . '/oasiscatalog-importer';
@@ -118,6 +125,9 @@ class Config {
 		}
 	}
 
+	/**
+	 * @return void
+	 */
 	public function init() {
 		if($this->is_init) {
 			return;
@@ -142,19 +152,8 @@ class Config {
 		$this->limit       = !empty($opt['limit']) ? intval($opt['limit']) : null;
 		$this->categories  = $opt['categories'] ?? [];
 
-		$cat_rel = $opt['cat_relation'] ?? [];
-		$this->categories_rel = [];
-		foreach($cat_rel as $rel){
-			$rel = 	explode('_', $rel);
-			$cat_id = (int)$rel[0];
-			$rel_id = (int)$rel[1];
+		$this->categories_rel = self::parseCategoryRelations((array) ($opt['cat_relation'] ?? []));
 
-			$this->categories_rel[$cat_id] = [
-				'id' =>  $rel_id,
-				'rel_label' => null
-			];
-		}
-		
 		$this->price_factor      = !empty($opt['price_factor']) ? floatval(str_replace(',', '.', $opt['price_factor'])) : null;
 		$this->price_increase    = !empty($opt['price_increase']) ? floatval(str_replace(',', '.', $opt['price_increase'])) : null;
 		$this->is_price_dealer   = !empty($opt['is_price_dealer']);
@@ -205,21 +204,52 @@ class Config {
 		$this->is_init = true;
 	}
 
+	/**
+	 * @param array $relations
+	 * @return array
+	 */
+	private static function parseCategoryRelations(array $relations): array {
+		$byCategory = [];
+		foreach ($relations as $relation) {
+			if (!is_string($relation) || preg_match('/^[1-9][0-9]*_[1-9][0-9]*$/', $relation) !== 1) {
+				continue;
+			}
+			[$categoryId, $termId] = array_map('intval', explode('_', $relation, 2));
+			$byCategory[$categoryId][$termId] = ['id' => $termId, 'rel_label' => null];
+		}
+
+		return array_map('array_values', $byCategory);
+	}
+
+	/**
+	 * @return void
+	 */
 	public function initRelation() {
 		if($this->is_init_rel){
 			return;
 		}
 
-		foreach($this->categories_rel as $cat_id => $rel){
-			$this->categories_rel[$cat_id]['rel_label'] = $this->getRelLabel($rel['id']);
+		$cacheLabels = [];
+		foreach ($this->categories_rel as $cat_id => $rels) {
+			foreach ($rels as $idx => $rel) {
+				$rel_id = $rel['id'];
+				if (!isset($cacheLabels[$rel_id])) {
+					$cacheLabels[$rel_id] = $this->getRelLabel($rel_id);
+				}
+				$this->categories_rel[$cat_id][$idx]['rel_label'] = $cacheLabels[$rel_id];
+			}
 		}
-		if(isset($this->category_rel)){
+		if (isset($this->category_rel)) {
 			$this->category_rel_label = $this->getRelLabel($this->category_rel);
 		}
 
 		$this->is_init_rel = true;
 	}
 
+	/**
+	 * @param int $rel_id
+	 * @return mixed
+	 */
 	private function getRelLabel(int $rel_id) {
 		$parents = get_ancestors($rel_id, 'product_cat', 'taxonomy');
 		array_unshift($parents, $rel_id);
@@ -227,15 +257,25 @@ class Config {
 		$list = [];
 		foreach (array_reverse($parents) as $term_id) {
 			$parent = get_term($term_id, 'product_cat');
-			$list []= $parent->name;
+			if ($parent && !is_wp_error($parent)) {
+				$list[] = $parent->name;
+			}
 		}
 		return implode(' / ', $list);
 	}
 
+	/**
+	 * @return void
+	 */
 	public function progressOn() {
 		$this->is_progress = true;
 	}
 
+	/**
+	 * @param int $total
+	 * @param int $stepTotal
+	 * @return void
+	 */
 	public function progressStart(int $total, int $stepTotal) {
 		if (!$this->is_progress) {
 			return;
@@ -252,6 +292,9 @@ class Config {
 		}
 	}
 
+	/**
+	 * @return void
+	 */
 	public function progressUp() {
 		if (!$this->is_progress) {
 			return;
@@ -269,6 +312,9 @@ class Config {
 		update_option('oasis_import_progress', $this->progress);
 	}
 
+	/**
+	 * @return void
+	 */
 	public function progressEnd() {
 		if (!$this->is_progress) {
 			return;
@@ -317,12 +363,18 @@ class Config {
 		update_option('oasis_import_progress', $this->progress);
 	}
 
+	/**
+	 * @return void
+	 */
 	public function progressStockEnd() {
 		$dt = (new \DateTime())->format('d.m.Y H:i:s');
 		$this->progress['date_stock'] = $dt;
 		update_option('oasis_import_progress', $this->progress);
 	}
 
+	/**
+	 * @return void
+	 */
 	public function progressClear() {
 		$this->progress['total']      = 0;
 		$this->progress['step']       = 0;
@@ -335,6 +387,9 @@ class Config {
 		update_option('oasis_import_progress', $this->progress);
 	}
 
+	/**
+	 * @return void
+	 */
 	public function getOptBar() {
 		$is_process = $this->checkLockProcess();
 
@@ -362,14 +417,25 @@ class Config {
 		];
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function checkKey(): bool {
 		return !empty($this->api_key);
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function checkApi(): bool {
 		return !empty(Api::getCurrenciesOasis());
 	}
 
+	/**
+	 * @param $fn
+	 * @param $fn_error
+	 * @return void
+	 */
 	public function lock($fn, $fn_error) {
 		$lock = fopen($this->upload_path . '/start.lock', 'w');
 		if ($lock && flock($lock, LOCK_EX | LOCK_NB)) {
@@ -380,14 +446,28 @@ class Config {
 		}
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function checkLockProcess(): bool {
-		$lock = fopen($this->upload_path . '/start.lock', 'w');
-		if (!($lock && flock( $lock, LOCK_EX | LOCK_NB ))) {
-			return true;
+		if (!is_dir($this->upload_path) || !is_writable($this->upload_path)) {
+			return false;
 		}
-		return false;
+		$lock = @fopen($this->upload_path . '/start.lock', 'c+');
+		if (!$lock) {
+			return false;
+		}
+		$locked = !flock($lock, LOCK_EX | LOCK_NB);
+		if (!$locked) {
+			flock($lock, LOCK_UN);
+		}
+		fclose($lock);
+		return $locked;
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function checkPermissionImport(): bool {
 		if (!$this->is_import_anytime && 
 			$this->import_date &&
@@ -397,6 +477,9 @@ class Config {
 		return true;
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function checkNeedUpStock(): bool {
 		if (empty($this->import_date) || 
 			($this->stock_date && $this->stock_date->getTimestamp() > ((new \DateTime())->getTimestamp() - 21600))  // 6 часов
@@ -406,6 +489,10 @@ class Config {
 		return true;
 	}
 
+	/**
+	 * @param $str
+	 * @return void
+	 */
 	public function log($str) {
 		if ($this->is_info || $this->is_info_log) {
 			$str = date('H:i:s') . ' ' . $str;
@@ -423,6 +510,10 @@ class Config {
 		}
 	}
 
+	/**
+	 * @param $str
+	 * @return void
+	 */
 	public function error($str) {
 		$str = date('H:i:s') . ' ' . $str;
 
@@ -438,6 +529,10 @@ class Config {
 		}
 	}
 
+	/**
+	 * @param $str
+	 * @return void
+	 */
 	public function fatal($str) {
 		$str = date('H:i:s') . ' ' . $str;
 		if ($this->is_info_log) {
@@ -453,16 +548,32 @@ class Config {
 		die();
 	}
 
-	public function getRelCategoryId($oasis_cat_id) {
-		if (isset($this->categories_rel[$oasis_cat_id])) {
-			return $this->categories_rel[$oasis_cat_id]['id'];
+	/**
+	 * @param $oasis_cat_id
+	 * @return array
+	 */
+	public function getRelCategoryIds($oasis_cat_id): array {
+		if (!empty($this->categories_rel[$oasis_cat_id])) {
+			return array_column($this->categories_rel[$oasis_cat_id], 'id');
 		}
 		if (isset($this->category_rel)) {
-			return $this->category_rel;
+			return [$this->category_rel];
 		}
-		return null;
+		return [];
 	}
 
+	/**
+	 * @param $oasis_cat_id
+	 * @return mixed
+	 */
+	public function getRelCategoryId($oasis_cat_id) {
+		$ids = $this->getRelCategoryIds($oasis_cat_id);
+		return $ids ? reset($ids) : null;
+	}
+
+	/**
+	 * @return void
+	 */
 	public function activate() {
 		if (!is_dir($this->upload_path)) {
 			if (!wp_mkdir_p($this->upload_path)) {
@@ -471,6 +582,9 @@ class Config {
 		}
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function loadCurrencies(): bool {
 		$data = Api::getCurrenciesOasis();
 		if(empty($data))
@@ -487,12 +601,19 @@ class Config {
 		return true;
 	}
 
+	/**
+	 * @return void
+	 */
 	public function deactivate() {
 		delete_option('oasis_import_options');
 		delete_option('oasis_import_progress');
 		$this->rmdDir($this->upload_path);
 	}
 
+	/**
+	 * @param $dir
+	 * @return void
+	 */
 	private function rmdDir($dir) {
 		foreach (glob( $dir . '/*') as $file) {
 			if (is_dir($file)){
@@ -504,6 +625,10 @@ class Config {
 		rmdir($dir);
 	}
 
+	/**
+	 * @param $key
+	 * @return mixed
+	 */
 	public static function get($key) {
 		$options = get_option('oasis_import_options', []);
 		return $options[$key] ?? null;

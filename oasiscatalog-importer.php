@@ -3,7 +3,7 @@
 Plugin Name: Oasiscatalog Importer
 Plugin URI: https://www.oasiscatalog.com
 Description: Import products from the oasiscatalog.com catalog to WooCommerce. Upload orders from WooCommerce to oasiscatalog. Application editing widget.
-Version: 3.0.4
+Version: 3.0.5
 Text Domain: oasiscatalog-importer
 License: GPL2
 
@@ -20,6 +20,7 @@ require_once __DIR__ . '/src/lib/Main.php';
 require_once __DIR__ . '/src/lib/Cli.php';
 require_once __DIR__ . '/src/lib/Api.php';
 require_once __DIR__ . '/src/branding.php';
+require_once __DIR__ . '/src/abilities.php';
 
 use OasiscatalogImporter\Api;
 use OasiscatalogImporter\CLI;
@@ -165,10 +166,6 @@ if (!is_admin()) {
 	return;
 }
 require_once __DIR__ . '/src/order.php';
-
-// todo: удалить
-wp_unschedule_hook('oasis_import_schedule_run');
-wp_unschedule_hook('oasis_import_schedule_up');
 
 register_activation_hook(__FILE__, function() {
 	if (!is_plugin_active('woocommerce/woocommerce.php') && current_user_can('activate_plugins')) {
@@ -393,6 +390,8 @@ function oasis_import_settings_init() {
 						],
 						'span' => [
 							'class'   => true,
+							'data-id' => true,
+							'title'   => true,
 						],
 						'label' => [],
 						'input' => [
@@ -803,7 +802,7 @@ function oasis_import_page_html() {
 				</form>
 			</div>
 		</div>
-		<div id="oasis_import_m_relation" class="modal fade" tabindex="-1" tabindex="-1" aria-modal="true" role="dialog">
+		<div id="oasis_import_m_relation" class="modal fade" tabindex="-1" aria-modal="true" role="dialog">
 			<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content">
 					<div class="modal-header">
@@ -918,12 +917,21 @@ add_action('wp_ajax_oasis_get_all_categories', function() {
 		];
 	}
 
+	$mode = (isset($_POST['mode']) && $_POST['mode'] === 'checkbox') ? 'checkbox' : 'radio';
+	$tree_html = $mode === 'checkbox'
+		? Main::buildTreeCheckCats($arr)
+		: Main::buildTreeRadioCats($arr);
+	$clear_btn = $mode === 'checkbox'
+		? '<button type="button" class="btn btn-sm btn-light oa-tree-ctrl-clear">' . esc_html__( 'Clear', 'oasiscatalog-importer' ) . '</button>'
+		: '';
+
 	echo '<div class="oa-tree">
 			<div class="oa-tree-ctrl">
 				<button type="button" class="btn btn-sm btn-light oa-tree-ctrl-m">' . esc_html__( 'Collapse all', 'oasiscatalog-importer' ) . '</button>
 				<button type="button" class="btn btn-sm btn-light oa-tree-ctrl-p">' . esc_html__( 'Expand all', 'oasiscatalog-importer' ) . '</button>
+				' . $clear_btn . '
 			</div>' .
-			wp_kses(Main::buildTreeRadioCats($arr), [
+			wp_kses($tree_html, [
 				'div' => [
 					'class'   => true,
 				],

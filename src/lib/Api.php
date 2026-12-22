@@ -10,7 +10,6 @@ class Api {
 
 	/**
 	 * Get products oasis
-	 *
 	 * @param array $args
 	 * @return array
 	 */
@@ -102,7 +101,6 @@ class Api {
 
 	/**
 	 * Get currencies oasis
-	 *
 	 * @return array
 	 */
 	public static function getCurrenciesOasis(): array
@@ -112,7 +110,6 @@ class Api {
 
 	/**
 	 * Get stock oasis
-	 *
 	 * @return array
 	 */
 	public static function getStockOasis(): array
@@ -124,7 +121,6 @@ class Api {
 
 	/**
 	 * Get brands
-	 *
 	 * @return array
 	 */
 	public static function getBrands(): array
@@ -134,7 +130,6 @@ class Api {
 
 	/**
 	 * Export order to Oasiscatalog
-	 *
 	 * @param $data
 	 * @return array|mixed
 	 */
@@ -145,7 +140,6 @@ class Api {
 
 	/**
 	 * Get order data by queue id
-	 *
 	 * @param $queueId
 	 * @return array|mixed
 	 */
@@ -178,7 +172,6 @@ class Api {
 
 	/**
 	 * Send data by POST method
-	 *
 	 * @param string $type
 	 * @param array $data
 	 * @return array|mixed
@@ -223,7 +216,6 @@ class Api {
 
 	/**
 	 * Get api data
-	 *
 	 * @param $type
 	 * @param array $args
 	 * @param string $version

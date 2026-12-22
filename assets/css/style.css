@@ -166,12 +166,13 @@ Tree categories
 	display: flex;
 	flex: 1 1 auto;
 	align-items: center;
-	height: 20px;
+	min-height: 24px;
+	height: auto;
 }
 .oa-tree-label label{
 	display: flex;
 	align-items: center;
-	line-height: 1;
+	line-height: 1.2;
 }
 
 .oa-tree-childs{
@@ -179,7 +180,7 @@ Tree categories
 }
 
 .oa-tree-dashed{
-	flex: 1 1 auto;
+	flex: 0 0 20px;
 	height: 1px;
 	border-style: dashed;
 	border-width: 0 0 1px 0;
@@ -215,11 +216,37 @@ Tree categories
 }
 
 .oa-tree-relation{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
 	align-items: center;
-	margin: 0 0 0 0.5em;
-	width: calc(35vw - 150px);
-	flex: 0 0 auto;
+	margin: 2px 0 2px 0.5em;
+	flex: 1 1 auto;
 	min-width: 50px;
+	max-width: 650px;
+}
+
+.oa-tag {
+	display: inline-flex;
+	align-items: center;
+	background: #eef2f7;
+	border: 1px solid #d2dbe6;
+	border-radius: 3px;
+	padding: 2px 6px;
+	font-size: 11px;
+	line-height: 1.2;
+	color: #333;
+	white-space: nowrap;
+	max-width: 300px;
+}
+.oa-tag .oa-tag-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.oa-tree input[type=checkbox].oa-tree-checkbox {
+	margin: 0 8px 0 5px;
 }
 
 .oa-tree-collapsed > .oa-tree-childs{

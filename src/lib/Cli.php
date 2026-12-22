@@ -9,6 +9,11 @@ use Exception;
 class Cli {
 	public static OasisConfig $cf;
 
+	/**
+	 * @param $com
+	 * @param $opt
+	 * @return void
+	 */
 	public static function Run($com, $opt = [])
 	{
 		set_time_limit(0);
@@ -69,6 +74,10 @@ class Cli {
 		}
 	}
 
+	/**
+	 * @param $opt
+	 * @return mixed
+	 */
 	public static function Import($opt = []) {
 		try {
 			self::$cf->log('Начало обновления товаров');
@@ -200,6 +209,9 @@ class Cli {
 		}
 	}
 
+	/**
+	 * @return void
+	 */
 	public static function UpStock()
 	{
 		try {
@@ -237,6 +249,10 @@ class Cli {
 		}
 	}
 
+	/**
+	 * @param $opt
+	 * @return void
+	 */
 	public static function AddImage($opt = []) {
 		try {
 			self::$cf->log('Начало обновления картинок товаров');
@@ -286,6 +302,9 @@ class Cli {
 		}
 	}
 
+	/**
+	 * @return void
+	 */
 	public static function RepairImage()
 	{
 		self::$cf->log('Начало восстановления картинок');
@@ -358,6 +377,10 @@ class Cli {
 		self::$cf->log('Окончание восстановления картинок');
 	}
 
+	/**
+	 * @param $args
+	 * @return mixed
+	 */
 	private static function getGroupsProduct($args)
 	{
 		$groups = [];

@@ -41,6 +41,10 @@ WordPress version: 5.8+
 
 [FAQ.md](./FAQ.MD)
 
+## Подключение с помощью ИИ
+
+Плагин поддерживает официальный **WordPress Abilities API** (WordPress 6.9+ / MCP Adapter) — регистрирует категорию `oasiscatalog-importer` и abilities (`oasiscatalog/get-status`, `oasiscatalog/check-environment`, `oasiscatalog/get-config`, `oasiscatalog/update-config`, `oasiscatalog/schedule-import`, `oasiscatalog/export-order`), автоматически доступные через WordPress MCP Adapter.
+
 ## Куда можно сообщить об ошибках?
 
 Сообщайте об ошибках или пожеланиях тут https://github.com/oasis-catalog/wp-oasis-importer/issues
